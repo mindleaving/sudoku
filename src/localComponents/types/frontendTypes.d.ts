@@ -22,6 +22,11 @@ export interface DifficultySettings {
     isSolvableWithSingles: boolean;
 }
 
+export interface CelebrationCycle {
+    count: number;
+    originIndex: number | null;
+}
+
 export interface PendingAction {
     title: string;
     text: string;
@@ -29,17 +34,13 @@ export interface PendingAction {
     execute: () => void;
 }
 
-export interface FireworkSpark {
-    angle: number;
-    speed: number;
-    lifetime: number;
-    hue: number;
+export interface GameTimer {
+    accumulatedTime: number;
+    startTime: number | null;
 }
 
-export interface Firework {
-    launchTime: number;
-    horizontalPosition: number;
-    burstHeight: number;
-    hue: number;
-    sparks: FireworkSpark[];
+export interface FinishTime {
+    difficulty: Difficulty;
+    duration: number;
+    finishedAt: string;
 }

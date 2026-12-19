@@ -7,6 +7,7 @@ interface SudokuCellViewProps {
     cell: SudokuCell;
     index: number;
     selectedIndex: number;
+    waveOriginIndex: number;
     isHighlighted: boolean;
     onSelect: (index: number) => void;
 }
@@ -16,6 +17,7 @@ export const SudokuCellView = (props: SudokuCellViewProps) => {
         cell,
         index,
         selectedIndex,
+        waveOriginIndex,
         isHighlighted,
         onSelect,
     } = props;
@@ -38,7 +40,7 @@ export const SudokuCellView = (props: SudokuCellViewProps) => {
             aria-selected={isSelected}
             aria-label={`Row ${getRow(index) + 1}, column ${getColumn(index) + 1}, ${valueText}${pencilMarkText}`}
             className={classNames.filter(Boolean).join(' ')}
-            style={getWaveStyle(index, selectedIndex)}
+            style={getWaveStyle(index, waveOriginIndex)}
             onClick={() => onSelect(index)}
         >
             {hasValue ? cell.value : null}
