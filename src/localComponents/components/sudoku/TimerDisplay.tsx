@@ -19,7 +19,7 @@ export const TimerDisplay = (props: TimerDisplayProps) => {
     }, [timer]);
 
     return (
-        <span role="timer" aria-label="Elapsed time" className="fs-5 font-monospace">
+        <span role="timer" aria-label="Elapsed time" className="fs-1 lh-1 text-center font-monospace">
             {formatDuration(getElapsedTime(timer))}
         </span>
     );

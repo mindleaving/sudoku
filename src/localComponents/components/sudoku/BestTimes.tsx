@@ -1,6 +1,7 @@
 import { Table } from 'react-bootstrap';
 import type { FinishTime } from '../../types/frontendTypes';
 import type { Difficulty } from '../../types/frontendEnums';
+import { formatLocalIsoDate } from '../../helpers/sudoku/FinishTimeHelpers';
 import { formatDuration } from '../../helpers/sudoku/TimerHelpers';
 
 interface BestTimesProps {
@@ -26,7 +27,7 @@ export const BestTimes = (props: BestTimesProps) => {
                         >
                             <td>{index + 1}.</td>
                             <td className="font-monospace">{formatDuration(finishTime.duration)}</td>
-                            <td className="text-end">{new Date(finishTime.finishedAt).toLocaleDateString()}</td>
+                            <td className="text-end">{formatLocalIsoDate(finishTime.finishedAt)}</td>
                         </tr>
                     ))}
                 </tbody>

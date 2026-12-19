@@ -38,3 +38,10 @@ export const storeFinishTime = (finishTime: FinishTime) => {
         .sort((a, b) => a.duration - b.duration)
         .slice(0, BestTimesCount);
 };
+
+export const formatLocalIsoDate = (timestamp: string) => {
+    const date = new Date(timestamp);
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+};

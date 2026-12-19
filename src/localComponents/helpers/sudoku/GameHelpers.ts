@@ -1,7 +1,7 @@
 import type { SudokuCell, SudokuGame } from '../../types/frontendTypes';
 import type { Difficulty } from '../../types/frontendEnums';
 import { EmptyValue, GridSize } from './SudokuConstants';
-import { getColumn, getRow, replaceAt } from './GridHelpers';
+import { AllCellIndices, getColumn, getRow, replaceAt } from './GridHelpers';
 import { generatePuzzle } from './SudokuGenerator';
 
 export const createGame = (difficulty: Difficulty): SudokuGame => {
@@ -30,7 +30,13 @@ const updateCell = (
     if (cell.isGiven || isGameSolved(game)) {
         return game;
     }
-    return { ...game, cells: replaceAt(game.cells, index, update(cell)) };
+    const updatedCell = update(cell);
+    const isUnchanged = updatedCell.value === cell.value
+        && updatedCell.pencilMarks.length === cell.pencilMarks.length;
+    if (isUnchanged) {
+        return game;
+    }
+    return { ...game, cells: replaceAt(game.cells, index, updatedCell) };
 };
 
 export const enterValue = (game: SudokuGame, index: number, value: number) =>
@@ -52,6 +58,9 @@ export const togglePencilMark = (game: SudokuGame, index: number, digit: number)
 
 export const isDigitCompleted = (cells: SudokuCell[], digit: number) =>
     cells.filter(cell => cell.value === digit).length >= GridSize;
+
+export const getChangedCellIndices = (game: SudokuGame, otherGame: SudokuGame) =>
+    AllCellIndices.filter(index => game.cells[index] !== otherGame.cells[index]);
 
 const clampToGrid = (position: number) => Math.min(Math.max(position, 0), GridSize - 1);
 

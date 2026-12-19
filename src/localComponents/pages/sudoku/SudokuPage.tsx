@@ -12,6 +12,7 @@ import {
     clearCell,
     createGame,
     enterValue,
+    getChangedCellIndices,
     getDigitFromKeyboardEvent,
     isGameSolved,
     isGameStarted,
@@ -35,6 +36,7 @@ import { CelebrationCycleDuration, CenterCellIndex, EmptyValue } from '../../hel
 
 export const SudokuPage = () => {
     const [game, setGame] = useState(() => createGame(Difficulty.Easy));
+    const [history, setHistory] = useState<SudokuGame[]>([]);
     const [selectedIndex, setSelectedIndex] = useState(CenterCellIndex);
     const [clickedDigit, setClickedDigit] = useState<number>(EmptyValue);
     const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
@@ -46,6 +48,7 @@ export const SudokuPage = () => {
     const isSolved = isGameSolved(game);
     const isPaused = timer.startTime === null && !isSolved;
     const waveOriginIndex = celebrationCycle.originIndex ?? selectedIndex;
+    const canUndo = history.length > 0 && !isPaused && !isSolved;
     const isDialogOpen = pendingAction !== null;
     const highlightedDigit = clickedDigit !== EmptyValue ? clickedDigit : game.cells[selectedIndex].value;
 
@@ -76,9 +79,30 @@ export const SudokuPage = () => {
         setClickedDigit(currentDigit => currentDigit === digit ? EmptyValue : digit);
     }, []);
 
-    const enterDigit = useCallback((digit: number) => {
-        const nextGame: SudokuGame = enterValue(game, selectedIndex, digit);
+    const changeGame = useCallback((nextGame: SudokuGame) => {
+        if (nextGame === game) {
+            return;
+        }
+        setHistory(currentHistory => [...currentHistory, game]);
         setGame(nextGame);
+    }, [game]);
+
+    const undo = useCallback(() => {
+        if (!canUndo) {
+            return;
+        }
+        const previousGame = history[history.length - 1];
+        const changedIndices = getChangedCellIndices(game, previousGame);
+        setGame(previousGame);
+        setHistory(history.slice(0, -1));
+        if (changedIndices.length === 1) {
+            setSelectedIndex(changedIndices[0]);
+        }
+    }, [canUndo, game, history]);
+
+    const enterDigit = useCallback((digit: number) => {
+        const nextGame = enterValue(game, selectedIndex, digit);
+        changeGame(nextGame);
         if (isSolved || !isGameSolved(nextGame)) {
             return;
         }
@@ -90,7 +114,7 @@ export const SudokuPage = () => {
         setTimer(stopTimer);
         setCurrentFinishedAt(finishTime.finishedAt);
         setBestTimes(storeFinishTime(finishTime));
-    }, [game, isSolved, selectedIndex, timer]);
+    }, [changeGame, game, isSolved, selectedIndex, timer]);
 
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
         if (isDialogOpen || isPaused || event.altKey || event.metaKey) {
@@ -104,7 +128,13 @@ export const SudokuPage = () => {
         }
         if (event.key === 'Backspace' || event.key === 'Delete') {
             event.preventDefault();
-            setGame(currentGame => clearCell(currentGame, selectedIndex));
+            const nextGame = clearCell(game, selectedIndex);
+            changeGame(nextGame);
+            return;
+        }
+        if (event.ctrlKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
+            event.preventDefault();
+            undo();
             return;
         }
         const digit = getDigitFromKeyboardEvent(event);
@@ -116,14 +146,24 @@ export const SudokuPage = () => {
             return;
         }
         if (event.ctrlKey) {
-            setGame(currentGame => togglePencilMark(currentGame, selectedIndex, digit));
+            const nextGame = togglePencilMark(game, selectedIndex, digit);
+            changeGame(nextGame);
             return;
         }
         enterDigit(digit);
         if (!game.cells[selectedIndex].isGiven) {
             setClickedDigit(EmptyValue);
         }
-    }, [enterDigit, game, isDialogOpen, isPaused, selectCell, selectedIndex]);
+    }, [
+        changeGame,
+        enterDigit,
+        game,
+        isDialogOpen,
+        isPaused,
+        selectCell,
+        selectedIndex,
+        undo,
+    ]);
 
     useEffect(() => {
         window.addEventListener('keydown', handleKeyDown);
@@ -137,13 +177,15 @@ export const SudokuPage = () => {
     const startNewGame = (difficulty: Difficulty) => {
         const newGame = createGame(difficulty);
         setGame(newGame);
+        setHistory([]);
         setTimer(createRunningTimer);
         setSelectedIndex(CenterCellIndex);
         setClickedDigit(EmptyValue);
     };
 
     const resetCurrentGame = () => {
-        setGame(resetGame);
+        const emptyGame = resetGame(game);
+        changeGame(emptyGame);
         setClickedDigit(EmptyValue);
     };
 
@@ -208,19 +250,20 @@ export const SudokuPage = () => {
                     onSelect={selectCell}
                 />
                 <div className="game-sidebar d-flex gap-3">
-                    <NumberOverview
-                        cells={game.cells}
-                        highlightedDigit={highlightedDigit}
-                        isDisabled={isPaused}
-                        onDigitClick={toggleClickedDigit}
-                    />
+                    <div className="d-flex flex-column gap-3 flex-shrink-0">
+                        <TimerDisplay timer={timer} />
+                        <NumberOverview
+                            cells={game.cells}
+                            highlightedDigit={highlightedDigit}
+                            isDisabled={isPaused}
+                            onDigitClick={toggleClickedDigit}
+                        />
+                    </div>
                     <div className="d-flex flex-column gap-2 flex-grow-1">
-                        <div className="d-flex align-items-center justify-content-between">
-                            <TimerDisplay timer={timer} />
-                            <Button size="sm" variant="outline-primary" disabled={isSolved} onClick={togglePause}>
-                                {isPaused ? 'Resume' : 'Pause'}
-                            </Button>
-                        </div>
+                        <Button variant="outline-primary" disabled={isSolved} onClick={togglePause}>
+                            {isPaused ? 'Resume' : 'Pause'}
+                        </Button>
+                        <Button variant="outline-primary" disabled={!canUndo} onClick={undo}>Undo</Button>
                         <Button onClick={() => requestNewGame(game.difficulty)}>New game</Button>
                         <Button variant="outline-secondary" disabled={!isStarted || isSolved} onClick={requestReset}>
                             Reset
