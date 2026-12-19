@@ -1,0 +1,18 @@
+# Sudoku
+
+A web sudoku built with Vite, React and TypeScript.
+
+```
+npm install
+npm run dev
+```
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Click / arrow keys | Select a cell |
+| 1–9 | Enter a number |
+| Ctrl + 1–9 | Toggle a pencil mark |
+| Backspace / Delete | Clear the cell |
+| Click in the small number grid | Highlight that number in the main grid |

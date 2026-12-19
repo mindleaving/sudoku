@@ -1,0 +1,11 @@
+export const GridSize = 9;
+export const BoxSize = 3;
+export const CellCount = GridSize * GridSize;
+export const EmptyValue = 0;
+export const CenterCellIndex = 40;
+export const Digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+export const ConfettiCount = 90;
+export const FireworkCount = 16;
+export const FinaleFireworkCount = 7;
+export const SparkCount = 90;
+export const FireworksDuration = 9;
