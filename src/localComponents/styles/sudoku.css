@@ -187,10 +187,3 @@
         flex-direction: row;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .solved .sudoku-cell,
-    .confetti span {
-        animation: none;
-    }
-}
