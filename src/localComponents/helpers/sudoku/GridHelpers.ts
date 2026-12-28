@@ -15,7 +15,7 @@ export const AllCellIndices = Array.from({ length: CellCount }, (_, index) => in
 export const Units = [getRow, getColumn, getBox].flatMap(getUnit =>
     Digits.map(digit => AllCellIndices.filter(index => getUnit(index) === digit - 1)));
 
-const Peers = AllCellIndices.map(index => {
+export const Peers = AllCellIndices.map(index => {
     const unitsOfCell = Units.filter(unit => unit.includes(index));
     const peers = new Set(unitsOfCell.flat());
     return [...peers].filter(peer => peer !== index);

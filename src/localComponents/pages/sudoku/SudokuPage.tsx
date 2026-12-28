@@ -12,7 +12,7 @@ import {
     clearCell,
     createGame,
     enterValue,
-    getChangedCellIndices,
+    getChangedCellIndex,
     getDigitFromKeyboardEvent,
     isGameSolved,
     isGameStarted,
@@ -92,11 +92,11 @@ export const SudokuPage = () => {
             return;
         }
         const previousGame = history[history.length - 1];
-        const changedIndices = getChangedCellIndices(game, previousGame);
+        const changedIndex = getChangedCellIndex(game, previousGame);
         setGame(previousGame);
         setHistory(history.slice(0, -1));
-        if (changedIndices.length === 1) {
-            setSelectedIndex(changedIndices[0]);
+        if (changedIndex !== null) {
+            setSelectedIndex(changedIndex);
         }
     }, [canUndo, game, history]);
 

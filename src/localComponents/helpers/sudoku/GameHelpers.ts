@@ -1,7 +1,7 @@
 import type { SudokuCell, SudokuGame } from '../../types/frontendTypes';
 import type { Difficulty } from '../../types/frontendEnums';
 import { EmptyValue, GridSize } from './SudokuConstants';
-import { AllCellIndices, getColumn, getRow, replaceAt } from './GridHelpers';
+import { AllCellIndices, getColumn, getRow, Peers, replaceAt } from './GridHelpers';
 import { generatePuzzle } from './SudokuGenerator';
 
 export const createGame = (difficulty: Difficulty): SudokuGame => {
@@ -39,8 +39,22 @@ const updateCell = (
     return { ...game, cells: replaceAt(game.cells, index, updatedCell) };
 };
 
-export const enterValue = (game: SudokuGame, index: number, value: number) =>
-    updateCell(game, index, cell => ({ ...cell, value, pencilMarks: [] }));
+const removePencilMark = (cell: SudokuCell, digit: number): SudokuCell => {
+    if (!cell.pencilMarks.includes(digit)) {
+        return cell;
+    }
+    return { ...cell, pencilMarks: cell.pencilMarks.filter(pencilMark => pencilMark !== digit) };
+};
+
+export const enterValue = (game: SudokuGame, index: number, value: number): SudokuGame => {
+    const nextGame = updateCell(game, index, cell => ({ ...cell, value, pencilMarks: [] }));
+    if (nextGame === game) {
+        return game;
+    }
+    const cells = nextGame.cells.map((cell, cellIndex) =>
+        Peers[index].includes(cellIndex) ? removePencilMark(cell, value) : cell);
+    return { ...nextGame, cells };
+};
 
 export const clearCell = (game: SudokuGame, index: number) =>
     updateCell(game, index, cell => ({ ...cell, value: EmptyValue, pencilMarks: [] }));
@@ -59,8 +73,12 @@ export const togglePencilMark = (game: SudokuGame, index: number, digit: number)
 export const isDigitCompleted = (cells: SudokuCell[], digit: number) =>
     cells.filter(cell => cell.value === digit).length >= GridSize;
 
-export const getChangedCellIndices = (game: SudokuGame, otherGame: SudokuGame) =>
-    AllCellIndices.filter(index => game.cells[index] !== otherGame.cells[index]);
+export const getChangedCellIndex = (game: SudokuGame, otherGame: SudokuGame) => {
+    const changedIndices = AllCellIndices.filter(index => game.cells[index] !== otherGame.cells[index]);
+    const changedValueIndices = changedIndices.filter(index => game.cells[index].value !== otherGame.cells[index].value);
+    const relevantIndices = changedValueIndices.length > 0 ? changedValueIndices : changedIndices;
+    return relevantIndices.length === 1 ? relevantIndices[0] : null;
+};
 
 const clampToGrid = (position: number) => Math.min(Math.max(position, 0), GridSize - 1);
 
